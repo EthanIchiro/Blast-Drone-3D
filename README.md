@@ -10,15 +10,16 @@ Pilot a fuel-powered 3D drone across a galaxy of alien worlds, mine surface and 
 
 ## ✨ Features
 
-- **💣 Explosive Defense Gameplay:** Auto-turrets are intentionally weak (and barely scratch purple **Void Behemoths**). Build **Explosive Factories** to continuously craft **1s, 5s, and 10s proximity charges**, **Terrain Blasters**, and more—then haul and deploy them in the path of incoming waves. Standard explosives never damage your own base.
+- **💣 Explosive Defense Gameplay:** Auto-turrets are intentionally weak (and barely scratch purple **Void Behemoths**). Build **Explosive Factories** to **Craft 1x** or **Produce Forever** across **1s, 5s, and 10s proximity charges**, **Terrain Blasters**, and more—then haul and deploy them in the path of incoming waves. Standard explosives never damage your own base.
 - **🕸️ High-Risk Implosion Net Trap Cells:** Unlock devastating trap cells that pull enemies in and implode for massive damage—destroying the cell and threatening nearby friendly structures.
 - **🧱 Reinforced Walls, Snap-to-Grid & Flow-Field Pathfinding:** Snap buildings and walls to a 4m grid (`T`) to build choke points and mazes. Enemies use a 2D flow-field pathfinder to route around walls and rocks (or break through if sealed off).
 - **🎯 Hauler Explosive Drop Zones (`U`):** Place custom Drop Zone beacons so autonomous Hauler drones stock your kill-boxes with bombs automatically.
-- **🛸 Autonomous Drone Fleet & 6 Fuel Tiers:** Unlock and deploy **Hauler**, **Striker**, and **Prospector** drones, assign AI roles, or press `Tab` to pilot any drone yourself. Keep drones fueled across 6 fuel tiers (from Fuel Cells up to Nuclear Fuel Canisters).
+- **🛸 Autonomous Drone Fleet & 6 Fuel Tiers:** Unlock and deploy **Hauler**, **Striker**, and **Prospector** drones, assign AI roles, or press `Tab` to pilot any drone yourself. Keep drones fueled across 6 fuel tiers (from Fuel Cells up to Nuclear Fuel Canisters), with both **Refine 1x** and **Produce Forever** modes in the Fuel Refinery.
 - **🛠️ Forcefields, Drone Healers & Building Repair Machines:** Protect your base with energy shield domes, heal drones with green nanite beams, and repair damaged walls, buildings, and your Command Core with golden Building Repair Machines.
 - **⛏️ Scan, Drill, Manual Mine & Dismantle:** Scan for hidden underground ore veins (`V`), place **Surface & Underground Drills**, manually mine Iron and Copper (`C`), dismantle buildings for a 75% refund (`X`), and blast 3D terrain rocks with Terrain Blasters.
-- **🧪 Chemical Research & Galactic Store:** Run 4 types of chemical experiments in your **Research Lab** to generate Combustion, Electro-Shield, Bio-Cryo, and Quantum Isotope Data—then spend **Money + Research Data** in the Store.
+- **🧪 Chemical Research & Live Stockpile Bars:** Run 4 types of chemical experiments in your **Research Lab** to generate Combustion, Electro-Shield, Bio-Cryo, and Quantum Isotope Data—and see your live **Raw Resources, Money, and Research Data** right inside every machine menu (Store, Factory, Lab, and Refinery).
 - **🪐 5 Charted Planets + 10–20 Procedural Worlds:** Travel via **Rocket Fuel Cells + Liquid Oxygen**, or unlock the **Warp Drive** and craft **Warp Fuel Cells** for instant jumps. Losing your Core on one planet triggers an emergency evacuation if you have a surviving Core elsewhere!
+- **🎵 Synthesized Sci-Fi Music & Audio:** Ambient space-defense soundtrack built with the Web Audio API, with separate **🎵 Music** and **🔊 Mute** toggles in the top HUD.
 - **💾 Multi-File Saves, Autosave, Sandbox Mode & 14 Achievements:** Export/import multiple `.json` save files, rely on automatic background saves, experiment freely in **Sandbox Mode**, or earn **14 persistent Achievements** in normal campaigns.
 - **⌨️ Custom Keybinds & 📱 Touchscreen Support:** Rebindable keyboard controls plus full mobile/tablet touch support (virtual joystick, action pad, tap/orbit/pinch gestures).
 
@@ -80,9 +81,9 @@ No installation, build tools, or server required — runs directly in any modern
     ├── world.js        # Planet state generation & 3D environment builder
     ├── entities.js     # 3D mesh builders (mothership, drones, buildings, explosives, enemies)
     ├── game.js         # Core game loop, flow-field pathfinding, AI, combat, touch & keyboard input
-    ├── ui.js           # HUD rendering, modals, star map, controls menu, achievements
+    ├── ui.js           # HUD rendering, modals, stockpile bars, star map, controls menu, achievements
     ├── saves.js        # Local slots, .json export/import, and autosave system
-    └── audio.js        # Web Audio API synthesized sound effects
+    └── audio.js        # Web Audio API background music & synthesized sound effects
 ```
 
 ---
@@ -91,4 +92,4 @@ No installation, build tools, or server required — runs directly in any modern
 
 - **HTML5 / CSS3 / Vanilla JavaScript**
 - **[Three.js](https://threejs.org/)** (3D WebGL rendering)
-- **Web Audio API** (procedurally synthesized sound effects)
+- **Web Audio API** (synthesized ambient soundtrack & sound effects)

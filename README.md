@@ -1,4 +1,4 @@
-# 🚀 BLAST DRONE: Explosive Defense 3D (v2.0)
+# 🚀 BLAST DRONE: Explosive Defense 3D (v2.0.1)
 
 ![BLAST DRONE Cover](cover-630x500.png)
 
@@ -11,13 +11,14 @@ Pilot a fuel-powered 3D drone across a galaxy of alien worlds, mine surface and 
 ## ✨ Features
 
 - **☠️ Boss Waves (Every 20th Wave):** Face massive bosses (**Omega Dreadnought**, **Void Leviathan**, and **Singularity Overlord**) with escalating warnings (10, 5, 3, 2, and 1 waves away) and a dedicated Boss Health Bar. Bosses are **immune to standard explosives** and **require Implosion Net Trap Cells to kill**.
-- **🌐 LAN Multiplayer Co-op:** Host named LAN servers with automatic **UDP LAN Server Discovery** (plus manual IP support), shared pause for everyone, live non-pausing menus, top-right **🔄 Sync** button, and full world synchronization across rejoins!
-- **🔫 4 Turret Types & Dedicated Ammo Factory (`O`):**
+- **🌐 LAN Multiplayer Co-op & In-Game Chat (`Enter`):** Host named LAN servers with automatic **UDP LAN Server Discovery**, shared resource pool across all players, per-planet player isolation (pilots on different planets won't ghost onto each other's planets), press **`Enter`** anytime to chat in-game without pausing, side-positioned notifications, and top-right **🔄 Sync** button!
+- **🔫 4 Turret Types, Dedicated Ammo Factory (`O`) & Ammo Ceiling:**
   - **Basic Auto-Turret** — Starting light defense turret (Standard Shells).
   - **💥 Swarm Flak Turret** — Rapid splash-damage flak bursts against swarms (Standard Shells).
   - **🎯 Heavy Piercer Turret** — Long-range single-target armor-piercing cannon (Standard Shells).
   - **⚡ Positron Railgun** — Fires a massive piercing electro-magnetic beam of positrons through entire lines of enemies (Positron Cells).
-  - Craft ammo in dedicated **Ammo Factories** with **Craft 1x** or **Produce Forever** per individual factory or all factories.
+  - Craft ammo in dedicated **Ammo Factories** with **Craft 1x** or **Produce Forever** (per individual factory or all factories) plus a configurable **Max Ammo Ceiling** so auto-crafting pauses before draining your sulfur/ore!
+- **🟣 Void Behemoth Immunities & Anti-Camping Spawn Rifts:** Purple **Void Behemoths** are **immune to drone bullets** and have **99.99999999999998% resistance to ALL 4 turret types** (requiring explosives!). Enemy Spawn Rifts enforce a **26m red No-Build Zone** to prevent spawn-camping.
 - **💣 Explosive Defense Gameplay & Per-Factory Production (`F`):** Build **Explosive Factories** to **Craft 1x** or **Produce Forever** (per individual factory or all factories) across **1s, 5s, and 10s proximity charges**, **Terrain Blasters**, and **Implosion Net Trap Cells**.
 - **🕸️ Separate Implosion Trap Tier & Drone Hauler Settings:** Place orange **🎯 Explosive Drop Zones (`U`)** for safe bombs and separate magenta **🕸️ Trap Drop Zones (`Y`)** exclusively for Implosion Traps. Configure each Hauler drone with **`💣 Explosives`** *(ON by default)* and **`🕸️ Traps`** *(OFF by default)* toggles.
 - **🧱 Reinforced Walls, Snap-to-Grid (`T`) & Flow-Field Pathfinding:** Snap buildings and walls to a 4m grid to build choke points and mazes — enemies use a 2D flow-field pathfinder to route around walls and rocks (or break through if sealed off).
@@ -45,7 +46,7 @@ Pilot a fuel-powered 3D drone across a galaxy of alien worlds, mine surface and 
 No installation or build tools required — runs directly in any modern browser!
 
 - **Single Player:**
-  1. Go to the **Releases** page and download **`blast-drone-v2.0.zip`**.
+  1. Go to the **Releases** page and download **`blast-drone-v2.0.1.zip`**.
   2. Unzip the folder.
   3. Double-click **`index.html`** to play in your browser!
 - **LAN Multiplayer Co-op:**

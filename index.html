@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLAST DRONE: Explosive Defense 3D (v2.0.1)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+  <div id="world-labels"></div>
+
+  <!-- Top Resource & Status Bar -->
+  <header id="hud-top">
+    <div class="hud-group planet-badge" id="btn-open-starmap" title="Open Star Map / Space Travel (M)">
+      <span class="planet-dot" id="hud-planet-dot"></span>
+      <div>
+        <div class="label-xs">CURRENT PLANET</div>
+        <div class="val-md" id="hud-planet-name">Terra Nova</div>
+      </div>
+      <span class="key-hint">M</span>
+    </div>
+
+    <div class="hud-group resources-bar">
+      <div class="res-pill money" title="Money earned from killing enemies">
+        <span class="res-icon">$</span>
+        <span id="res-money">250</span>
+      </div>
+      <div class="res-pill" title="Iron Ore">
+        <span class="res-dot" style="background:#94a3b8"></span>
+        <span>Fe</span>
+        <span id="res-iron">60</span>
+      </div>
+      <div class="res-pill" title="Copper Crystal">
+        <span class="res-dot" style="background:#38bdf8"></span>
+        <span>Cu</span>
+        <span id="res-copper">35</span>
+      </div>
+      <div class="res-pill" title="Sulfur">
+        <span class="res-dot" style="background:#facc15"></span>
+        <span>S</span>
+        <span id="res-sulfur">40</span>
+      </div>
+      <div class="res-pill" title="Cryo-Ice">
+        <span class="res-dot" style="background:#a5f3fc"></span>
+        <span>Ice</span>
+        <span id="res-cryo">25</span>
+      </div>
+      <div class="res-pill" title="Uranium Isotope">
+        <span class="res-dot" style="background:#a855f7"></span>
+        <span>U</span>
+        <span id="res-uranium">10</span>
+      </div>
+      <div class="res-pill ammo" title="Standard Turret Shells (for Basic, Flak & Piercer turrets)">
+        <span>🔫</span>
+        <span id="res-ammo-std">40</span>
+      </div>
+      <div class="res-pill ammo-pos" title="Positron Cells (for Positron Railgun)">
+        <span>⚡</span>
+        <span id="res-ammo-pos">0</span>
+      </div>
+    </div>
+
+    <div class="hud-group research-bar" title="Research Data from Chemical Experiments">
+      <div class="rd-pill" style="--rd-color:#fb923c" title="Combustion Research Data">
+        <span>🔥</span><span id="rd-combustion">0</span>
+      </div>
+      <div class="rd-pill" style="--rd-color:#22d3ee" title="Electro-Shield Research Data">
+        <span>⚡</span><span id="rd-electro">0</span>
+      </div>
+      <div class="rd-pill" style="--rd-color:#34d399" title="Bio-Cryo Research Data">
+        <span>🧪</span><span id="rd-biocryo">0</span>
+      </div>
+      <div class="rd-pill" style="--rd-color:#c084fc" title="Quantum Isotope Research Data">
+        <span>⚛️</span><span id="rd-quantum">0</span>
+      </div>
+    </div>
+
+    <div class="hud-group wave-box">
+      <div>
+        <div class="label-xs">WAVE <span id="hud-wave">1</span> <span id="autosave-pill" class="autosave-pill hidden">💾 Saved</span></div>
+        <div class="val-sm" id="hud-wave-status">Prep: 25s</div>
+      </div>
+      <button class="btn-mini accent" id="btn-next-wave" title="Start Wave Now (N)">Send Wave</button>
+      <button class="btn-mini" id="btn-sync" title="Synchronize Multiplayer World State (Host pushes / Client pulls)">🔄 Sync</button>
+      <button class="btn-mini" id="btn-sandbox" title="Toggle Sandbox Mode (Free resources & unlocks — disables achievements)">🧪 Sandbox</button>
+      <button class="btn-mini" id="btn-achievements" title="View Achievements">🏆 <span id="hud-ach-count">0/24</span></button>
+      <button class="btn-mini" id="btn-pause" title="Pause / Resume Game (P)">⏸ Pause</button>
+      <button class="btn-mini" id="btn-controls" title="Controls, Keybinds & Notification Settings">⌨️ Controls</button>
+      <button class="btn-mini" id="btn-touch-toggle" title="Toggle On-Screen Touchscreen Controls">📱</button>
+      <button class="btn-mini accent" id="btn-notifs" title="Master Notifications Toggle (Disabling mutes ALL alerts including Boss Warnings!)">🔔</button>
+      <button class="btn-mini accent" id="btn-music" title="Toggle Background Music">🎵</button>
+      <button class="btn-mini" id="btn-mute" title="Toggle All Sound">🔊</button>
+      <button class="btn-mini" id="btn-help" title="Guide & Manual (?)">?</button>
+    </div>
+  </header>
+
+  <!-- Boss Health Bar (shown during Boss Waves) -->
+  <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+    <div class="boss-bar-header">
+      <span id="boss-bar-name">☠️ OMEGA DREADNOUGHT</span>
+      <span id="boss-bar-hp">1800 / 1800</span>
+    </div>
+    <div class="bar-track lg" style="margin:4px 0 3px"><div class="bar-fill boss" id="boss-bar-fill" style="width:100%"></div></div>
+    <div class="boss-bar-hint">🛡️ IMMUNE TO NORMAL EXPLOSIVES — KILL WITH IMPLOSION NET TRAP CELLS!</div>
+  </div>
+
+  <!-- Left Drone Status & Fleet Panel -->
+  <aside id="hud-left">
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>ACTIVE DRONE</span>
+        <span class="badge" id="drone-role-badge">COMMAND</span>
+      </div>
+      <div class="stat-row">
+        <span>Core HP</span>
+        <span id="core-hp-text">1000 / 1000</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill core" id="core-hp-bar" style="width:100%"></div></div>
+
+      <div class="stat-row" style="margin-top:6px">
+        <span>Drone HP</span>
+        <span id="drone-hp-text">150 / 150</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill hp" id="drone-hp-bar" style="width:100%"></div></div>
+
+      <div class="stat-row" style="margin-top:6px">
+        <span>Fuel (<span id="active-fuel-name">Fuel Cell</span>)</span>
+        <span id="drone-fuel-text">100 / 100</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill fuel" id="drone-fuel-bar" style="width:100%"></div></div>
+      <div id="no-fuel-alert" class="alert-banner hidden">
+        ⚠ NO FUEL! Load Fuel to move
+        <button class="btn-mini danger" id="btn-emergency-tow">Emergency Tow</button>
+      </div>
+
+      <div class="fuel-selector-row">
+        <select id="fuel-select" title="Select which fuel cell/canister your drone burns"></select>
+        <button class="btn-mini" id="btn-refuel-now" title="Load selected fuel item">Load</button>
+      </div>
+
+      <div class="stat-row" style="margin-top:8px">
+        <span>Explosive Cargo</span>
+        <span id="cargo-count">0 / 4</span>
+      </div>
+      <div id="cargo-slots" class="cargo-slots"></div>
+      <div class="action-row">
+        <button class="btn-sm" id="btn-scan" title="Scan for underground resource patches (V)">📡 Scan [V]</button>
+        <button class="btn-sm" id="btn-drop-exp" title="Deploy carried explosive (G)">💣 Drop [G]</button>
+      </div>
+      <div class="action-row" style="margin-top:4px">
+        <button class="btn-sm" id="btn-pickup-exp" title="Pick up nearby factory explosive (E)">📦 Pickup [E]</button>
+        <button class="btn-sm" id="btn-switch-drone" title="Switch active drone (Tab)">🛸 Switch [Tab]</button>
+      </div>
+      <div class="action-row" style="margin-top:4px">
+        <button class="btn-sm" id="btn-manual-mine" title="Manually mine nearby Iron or Copper ore node (Hold C or click node)">⛏️ Mine Fe/Cu [C]</button>
+        <button class="btn-sm" id="btn-dismantle" title="Toggle Dismantle Mode to remove buildings for 75% refund (X)">🔧 Dismantle [X]</button>
+      </div>
+      <div class="action-row" style="margin-top:4px">
+        <button class="btn-sm" id="btn-drop-zone" title="Place/remove Explosive Drop Zones for Hauler Drones (U)">🎯 Exp Zones [U]</button>
+        <button class="btn-sm" id="btn-trap-zone" title="Place/remove Implosion Trap Drop Zones (Y)">🕸️ Trap Zones [Y]</button>
+      </div>
+      <div class="action-row" style="margin-top:4px">
+        <button class="btn-sm accent" id="btn-toggle-grid" title="Toggle 4m Snap-to-Grid building alignment (T)">⊞ Grid: ON [T]</button>
+      </div>
+    </div>
+
+    <div class="panel-card" id="fleet-panel">
+      <div class="panel-title">
+        <span>DRONE FLEET (<span id="fleet-count">1</span>)</span>
+      </div>
+      <div id="fleet-list" class="fleet-list"></div>
+    </div>
+  </aside>
+
+  <!-- Right Quick-Access Facilities & Objective Checklist -->
+  <aside id="hud-right">
+    <div class="panel-card">
+      <div class="panel-title">BASE SYSTEMS</div>
+      <div class="facility-btns">
+        <button class="fac-btn" id="btn-open-store">🏪 Store & Unlocks <span class="key-hint">B</span></button>
+        <button class="fac-btn" id="btn-open-factory">💣 Explosive Factory <span class="key-hint">F</span></button>
+        <button class="fac-btn" id="btn-open-ammo-factory">⚙️ Ammo Factory <span class="key-hint">O</span></button>
+        <button class="fac-btn" id="btn-open-lab">🧪 Research Lab <span class="key-hint">L</span></button>
+        <button class="fac-btn" id="btn-open-refinery">⛽ Fuel & Drive Bay <span class="key-hint">R</span></button>
+        <button class="fac-btn" id="btn-open-starmap-2">🚀 Planets / Warp <span class="key-hint">M</span></button>
+        <button class="fac-btn" id="btn-open-lan">🌐 LAN Multiplayer <span class="key-hint" id="lan-status-badge">OFF</span></button>
+        <button class="fac-btn" id="btn-open-saves">💾 Save / Load Files <span class="key-hint">K</span></button>
+      </div>
+    </div>
+
+    <div class="panel-card compact" id="guide-panel">
+      <div class="panel-title">MISSION BRIEFING</div>
+      <ul class="checklist" id="mission-checklist">
+        <li data-check="scan">Press <b>[V]</b> to scan underground ores</li>
+        <li data-check="drill">Build Surface / Underground Drills</li>
+        <li data-check="lab">Run Chem Experiment in Lab <b>[L]</b></li>
+        <li data-check="store">Unlock tech or Drones in Store <b>[B]</b></li>
+        <li data-check="factory">Craft & pick up Factory Explosives <b>[E]</b></li>
+        <li data-check="wave">Defend Core with Explosives!</li>
+        <li data-check="planet">Travel to another Planet <b>[M]</b></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Bottom Build & Deploy Hotbar -->
+  <footer id="hud-bottom">
+    <div id="build-mode-banner" class="hidden">
+      <span id="build-mode-text">Placing: Weak Auto-Turret</span>
+      <button class="btn-mini hidden" id="btn-clear-dropzones">Clear All Zones</button>
+      <button class="btn-mini danger" id="btn-cancel-build">Cancel [Esc]</button>
+    </div>
+    <div id="hotbar" class="hotbar"></div>
+    <div class="controls-strip">
+      <b>WASD</b> Fly · <b>Q/Z</b> Alt · <b>Right-Drag</b> Orbit · <b>Left-Click</b> Build/Mine/Fire · <b>C</b> Mine Fe/Cu · <b>X</b> Dismantle · <b>E</b> Pickup · <b>G</b> Drop · <b>V</b> Scan · <b>Enter</b> Chat · <b>P</b> Pause
+    </div>
+  </footer>
+
+  <!-- Touchscreen Controls Overlay (auto-shown on touch devices or via 📱 button) -->
+  <div id="touch-controls" class="hidden">
+    <div id="touch-joystick-base" class="touch-joystick-base">
+      <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+    </div>
+    <div class="touch-action-pad">
+      <div class="touch-alt-col">
+        <button class="touch-btn" id="touch-alt-up" aria-label="Altitude Up">▲</button>
+        <button class="touch-btn" id="touch-alt-down" aria-label="Altitude Down">▼</button>
+      </div>
+      <div class="touch-btn-grid">
+        <button class="touch-btn accent" id="touch-drop">💣</button>
+        <button class="touch-btn" id="touch-pickup">📦</button>
+        <button class="touch-btn" id="touch-mine">⛏️</button>
+        <button class="touch-btn" id="touch-scan">📡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating In-Game Chat Overlay (Press Enter to chat without leaving game) -->
+  <div id="ingame-chat" class="ingame-chat">
+    <div id="ingame-chat-messages" class="ingame-chat-messages"></div>
+    <div id="ingame-chat-input-row" class="ingame-chat-input-row hidden">
+      <input id="ingame-chat-input" type="text" maxlength="140" autocomplete="off" placeholder="Say something... (Enter to send, Esc to close)" />
+      <button class="btn-mini accent" id="btn-ingame-chat-send">Send</button>
+    </div>
+  </div>
+
+  <!-- Toast Feed -->
+  <div id="toast-container"></div>
+
+  <!-- Modals -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <h2 id="modal-title">Terminal</h2>
+          <span class="pause-pill" id="modal-pause-pill">⏸ GAME PAUSED</span>
+        </div>
+        <button class="btn-mini danger" id="btn-close-modal">✕ Close [Esc]</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="modal-backdrop hidden">
+    <div class="modal-window small">
+      <h2 style="margin:0 0 8px;color:var(--amber)">⏸ GAME PAUSED</h2>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 16px">
+        All waves, drones, enemies, and timers are paused.
+      </p>
+      <div class="action-row" style="justify-content:center">
+        <button class="btn-sm accent" id="btn-resume-game">▶ Resume [P]</button>
+        <button class="btn-sm" id="btn-pause-controls">⌨️ Controls</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Space Transit Overlay -->
+  <div id="transit-overlay" class="transit-overlay hidden">
+    <div class="transit-card">
+      <div class="transit-mode" id="transit-mode-label">WARP DRIVE ENGAGED</div>
+      <h2 id="transit-dest-label">Travelling to Pyros IV...</h2>
+      <div class="bar-track lg"><div class="bar-fill warp" id="transit-bar" style="width:0%"></div></div>
+      <p id="transit-sub-label">Bending spacetime via Warp Fuel Cell...</p>
+    </div>
+  </div>
+
+  <!-- Game Over / Victory Modal -->
+  <div id="gameover-overlay" class="modal-backdrop hidden">
+    <div class="modal-window small">
+      <h2 id="gameover-title">COMMAND CORE DESTROYED</h2>
+      <p id="gameover-desc"></p>
+      <div class="action-row" style="justify-content:center; margin-top:16px">
+        <button class="btn-sm accent" id="btn-restart-game">Restart Campaign</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/saves.js"></script>
+  <script src="js/multiplayer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

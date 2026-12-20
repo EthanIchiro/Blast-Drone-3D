@@ -258,6 +258,12 @@ window.MP = (() => {
           G.applyRemotePoolDelta?.(msg);
           broadcastState(G);
         }
+      } else if (msg.action === 'node_mine') {
+        G.applyRemoteNodeMine?.(msg);
+        if (state.role === 'host') broadcastState(G);
+      } else if (msg.action === 'node_discover') {
+        G.applyRemoteNodeDiscover?.(msg);
+        if (state.role === 'host') broadcastState(G);
       } else if (msg.action === 'wave_start' && state.role === 'host') {
         if (!msg.planetId || msg.planetId === G.currentPlanetId) G.startWave?.();
       } else if (msg.action === 'zone_change' && state.role === 'host') {
@@ -356,6 +362,7 @@ window.MP = (() => {
   function broadcastState(G) {
     if (!state.connected || state.role !== 'host') return;
     state.hostPlanetId = G.currentPlanetId;
+    const pState = G.currentPlanet?.();
     sendRaw({
       type: 'state_sync',
       currentPlanetId: G.currentPlanetId,
@@ -372,7 +379,9 @@ window.MP = (() => {
       fuelInventory: G.fuelInventory,
       warpDriveCells: G.warpDriveCells,
       unlocks: G.unlocks,
-      buildingCount: G.currentPlanet()?.buildings?.length || 0,
+      buildingCount: pState?.buildings?.length || 0,
+      surfaceNodes: (pState?.surfaceNodes || []).map(n => ({ id: n.id, amount: n.amount })),
+      undergroundPatches: (pState?.undergroundPatches || []).map(u => ({ id: u.id, amount: u.amount, discovered: !!u.discovered })),
       enemies: G.enemies.map(e => ({
         id: e.id, kind: e.kind, x: e.x, z: e.z, hp: e.hp, maxHp: e.maxHp,
         speed: e.speed, damage: e.damage, reward: e.reward, ranged: e.ranged, range: e.range,

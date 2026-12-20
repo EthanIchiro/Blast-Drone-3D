@@ -156,11 +156,12 @@ window.GAME = (() => {
     screenShake: 0,
     hudTimer: 0,
     autosaveTimer: 45,
+    _resettingCampaign: false,
   };
 
   let _autosaveBadgeTimeout = null;
   function triggerAutosave() {
-    if (G.gameOver || G.transitActive || !window.SAVES?.isAutosaveEnabled()) return;
+    if (G._resettingCampaign || G.gameOver || G.transitActive || !window.SAVES?.isAutosaveEnabled()) return;
     const saved = window.SAVES.saveAutosave(G);
     if (saved) {
       const pill = document.getElementById('autosave-pill');
@@ -173,6 +174,7 @@ window.GAME = (() => {
   }
 
   function startNewCampaign() {
+    G._resettingCampaign = true;
     window.SAVES.clearAutosave();
     location.reload();
   }
@@ -1115,6 +1117,7 @@ window.GAME = (() => {
     node.amount -= got;
     G.resources[node.type] = (G.resources[node.type] || 0) + got;
     syncPoolDelta({ resources: { [node.type]: got } });
+    window.MP?.sendAction('node_mine', { planetId: G.currentPlanetId, kind: 'surface', nodeId: node.id, amount: got });
     if (node.amount <= 0 && node.mesh) node.mesh.visible = false;
 
     showMineBeam(dr, node);
@@ -1192,14 +1195,17 @@ window.GAME = (() => {
     G.scanPulses.push({ mesh: ring, r: 1, maxR, x: d.x, z: d.z });
 
     let found = 0;
+    const newlyFoundIds = [];
     currentPlanet().undergroundPatches.forEach(p => {
       if (!p.discovered && Math.hypot(p.x - d.x, p.z - d.z) <= maxR) {
         p.discovered = true;
-        if (p.mesh) p.mesh.visible = true;
+        if (p.mesh) p.mesh.visible = p.amount > 0;
+        newlyFoundIds.push(p.id);
         found++;
       }
     });
     if (found > 0) {
+      window.MP?.sendAction('node_discover', { planetId: G.currentPlanetId, patchIds: newlyFoundIds });
       window.UI.toast(`Scanner revealed ${found} underground resource patch(es)!`, 'success', 'travel');
       unlockAchievement('first_scan');
     }
@@ -1866,7 +1872,8 @@ window.GAME = (() => {
             tx = undisc.x; tz = undisc.z;
             if (Math.hypot(tx - dr.x, tz - dr.z) < 12) {
               undisc.discovered = true;
-              if (undisc.mesh) undisc.mesh.visible = true;
+              if (undisc.mesh) undisc.mesh.visible = undisc.amount > 0;
+              window.MP?.sendAction('node_discover', { planetId: G.currentPlanetId, patchIds: [undisc.id] });
             }
           }
         }
@@ -2077,8 +2084,17 @@ window.GAME = (() => {
             b.mineAcc -= amt;
             const got = Math.min(amt, b.linkedNode.amount);
             b.linkedNode.amount -= got;
+            if (b.linkedNode.amount <= 0 && b.linkedNode.mesh) b.linkedNode.mesh.visible = false;
             G.resources[b.linkedNode.type] = (G.resources[b.linkedNode.type] || 0) + got;
             syncPoolDelta({ resources: { [b.linkedNode.type]: got } });
+            if (window.MP?.isConnected() && !window.MP.isHost()) {
+              window.MP.sendAction('node_mine', {
+                planetId: G.currentPlanetId,
+                kind: b.type === 'underground_drill' ? 'underground' : 'surface',
+                nodeId: b.linkedNode.id,
+                amount: got,
+              });
+            }
           }
         }
       }
@@ -2889,6 +2905,33 @@ window.GAME = (() => {
     if (pState === currentPlanet()) G.flowFieldDirty = true;
   }
 
+  function applyRemoteNodeMine(msg) {
+    const pState = (msg.planetId && G.planets[msg.planetId]) ? G.planets[msg.planetId] : currentPlanet();
+    if (!pState || !msg.nodeId) return;
+    const pool = msg.kind === 'underground' ? pState.undergroundPatches : pState.surfaceNodes;
+    const node = (pool || []).find(n => n.id === msg.nodeId);
+    if (!node) return;
+    const delta = Math.max(0, Number(msg.amount) || 0);
+    node.amount = Math.max(0, node.amount - delta);
+    if (node.mesh) {
+      node.mesh.visible = msg.kind === 'underground'
+        ? Boolean(node.discovered && node.amount > 0)
+        : node.amount > 0;
+    }
+  }
+
+  function applyRemoteNodeDiscover(msg) {
+    const pState = (msg.planetId && G.planets[msg.planetId]) ? G.planets[msg.planetId] : currentPlanet();
+    if (!pState || !Array.isArray(msg.patchIds)) return;
+    const idSet = new Set(msg.patchIds);
+    (pState.undergroundPatches || []).forEach(u => {
+      if (idSet.has(u.id)) {
+        u.discovered = true;
+        if (u.mesh) u.mesh.visible = u.amount > 0;
+      }
+    });
+  }
+
   function getFullSyncPayload() {
     const snap = window.SAVES.serializeGame(G, 'lan-sync');
     snap.manualPaused = !!G.manualPaused;
@@ -2961,6 +3004,29 @@ window.GAME = (() => {
     if (mismatch && now > _autoSyncCd) {
       _autoSyncCd = now + 2500;
       window.MP?.requestFullSync(G, false);
+    }
+
+    // Sync surface & underground ore node amounts + discovery from Host (so all clients agree when spots run out!)
+    const curP = currentPlanet();
+    if (curP && Array.isArray(msg.surfaceNodes)) {
+      const sMap = new Map(msg.surfaceNodes.map(n => [n.id, n.amount]));
+      curP.surfaceNodes.forEach(sn => {
+        if (sMap.has(sn.id)) {
+          sn.amount = sMap.get(sn.id);
+          if (sn.mesh) sn.mesh.visible = sn.amount > 0;
+        }
+      });
+    }
+    if (curP && Array.isArray(msg.undergroundPatches)) {
+      const uMap = new Map(msg.undergroundPatches.map(u => [u.id, u]));
+      curP.undergroundPatches.forEach(up => {
+        const rem = uMap.get(up.id);
+        if (rem) {
+          up.amount = rem.amount;
+          up.discovered = !!rem.discovered;
+          if (up.mesh) up.mesh.visible = Boolean(up.discovered && up.amount > 0);
+        }
+      });
     }
 
     // Sync live enemies smoothly from Host (only on matching planet)
@@ -3417,6 +3483,8 @@ window.GAME = (() => {
     placeRemoteBuilding,
     dismantleRemoteBuilding,
     applyRemotePoolDelta,
+    applyRemoteNodeMine,
+    applyRemoteNodeDiscover,
     getFullSyncPayload,
     applyFullSyncPayload,
     applyLightSync,

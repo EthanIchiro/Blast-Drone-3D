@@ -1604,7 +1604,7 @@ window.UI = (() => {
       ` : ''}
     `;
 
-    openModal('🌐 LAN Multiplayer Co-op (v2.0.1)', html);
+    openModal('🌐 LAN Multiplayer Co-op (v2.0.2)', html);
     const getName = () => ($('lan-name-input')?.value || 'Commander').trim();
     const getServerName = () => ($('lan-server-name-input')?.value || 'Blast Drone LAN Room').trim();
     const getWs = () => ($('lan-ws-input')?.value || '').trim();

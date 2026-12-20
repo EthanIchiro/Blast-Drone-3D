@@ -215,11 +215,12 @@ window.WORLD = (() => {
       pad.rotation.x = -Math.PI / 2;
       pad.position.y = 0.04;
       nGroup.add(pad);
+      nGroup.visible = node.amount > 0;
       node.mesh = nGroup;
       group.add(nGroup);
     });
 
-    // Underground patches (only visible once discovered!)
+    // Underground patches (only visible once discovered and non-depleted!)
     state.undergroundPatches.forEach(patch => {
       const resDef = window.GAME_DATA.RESOURCES[patch.type];
       const col = new THREE.Color(resDef.color);
@@ -237,7 +238,7 @@ window.WORLD = (() => {
       );
       pillar.position.y = 1.2;
       uGroup.add(pillar);
-      uGroup.visible = patch.discovered;
+      uGroup.visible = Boolean(patch.discovered && patch.amount > 0);
       patch.mesh = uGroup;
       group.add(uGroup);
     });

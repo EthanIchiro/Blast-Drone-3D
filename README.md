@@ -1,4 +1,4 @@
-# 🚀 BLAST DRONE: Explosive Defense 3D (v2.0.1)
+# 🚀 BLAST DRONE: Explosive Defense 3D (v2.0.2)
 
 ![BLAST DRONE Cover](cover-630x500.png)
 
@@ -46,7 +46,7 @@ Pilot a fuel-powered 3D drone across a galaxy of alien worlds, mine surface and 
 No installation or build tools required — runs directly in any modern browser!
 
 - **Single Player:**
-  1. Go to the **Releases** page and download **`blast-drone-v2.0.1.zip`**.
+  1. Go to the **Releases** page and download **`blast-drone-v2.0.2.zip`**.
   2. Unzip the folder.
   3. Double-click **`index.html`** to play in your browser!
 - **LAN Multiplayer Co-op:**
